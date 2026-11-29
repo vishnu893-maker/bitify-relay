@@ -222,6 +222,10 @@ func handleAdminUserAction(w http.ResponseWriter, r *http.Request) {
 		suspended = true
 	case "unban":
 		suspended = false
+		// The panel Unban button releases the account's captured devices.
+		// Without this the flag flips but banned_devices keeps refusing
+		// every ping, and the ban looks unlift-able.
+		_, _ = accountsDB().ExecContext(r.Context(), `DELETE FROM banned_devices WHERE user_id = $1`, id)
 	default:
 		http.NotFound(w, r)
 		return
