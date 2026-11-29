@@ -456,6 +456,16 @@ func handlePresence(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if hasAccount && (body.Name != "" || body.Ms != nil) {
+		// Guests are out of the board by policy: a ping from an unclaimed
+		// account (no email) removes its row instead of writing one, so the
+		// leaderboard only ever shows signed-in listeners. Their minutes keep
+		// living in the vault - sign in and the board picks them up.
+		if strings.TrimSpace(account.Email) == "" {
+			leaderboardStore.RemoveAll([]string{account.VaultID})
+			reply := map[string]any{"intervalSec": config.PresenceIntervalSec, "accountMs": int64(0)}
+			jsonResponse(w, http.StatusOK, reply)
+			return
+		}
 		ms := int64(0)
 		if body.Ms != nil {
 			ms = *body.Ms
