@@ -840,7 +840,14 @@ func fcmSendToDevice(token, title, body, url string) error {
 				"title": title,
 				"body":  body,
 			},
-			"android": map[string]any{"priority": "HIGH"},
+			"android": map[string]any{
+				"priority": "HIGH",
+				// The channel the app keeps loud and heads-up. Without this,
+				// a background device's notification-message lands on
+				// Firebase's own default channel — which several ROMs keep
+				// silent — and the push arrives mute.
+				"notification": map[string]string{"channel_id": "bitify_admin"},
+			},
 		},
 	}
 	if url != "" {
