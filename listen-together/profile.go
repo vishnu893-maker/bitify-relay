@@ -13,6 +13,7 @@ package main
 // key check the vault uses.
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -144,6 +145,28 @@ func handleProfilePut(w http.ResponseWriter, r *http.Request) {
 	profileData[id] = updated
 	profileSaveLocked()
 	profileMu.Unlock()
+
+	// Mirror the chosen face into social_profiles.avatar_url, so every
+	// surface that reads the social profile - Listen Together rooms,
+	// Messages people rows, group lists - shows it too. The profile store
+	// keeps the photo by vault id; the social profile is keyed by the
+	// account's numeric id, hence the lookup. Async: the profile answer
+	// never waits on Postgres.
+	if pg, pgOK := accountStore.(*postgresAccountStore); pgOK && pg != nil {
+		go func(vaultID, avatar string) {
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			var userID int64
+			if err := pg.db.QueryRowContext(ctx,
+				`SELECT id FROM app_users WHERE vault_id = $1`, vaultID).Scan(&userID); err != nil {
+				return
+			}
+			_, _ = pg.db.ExecContext(ctx, `
+INSERT INTO social_profiles (user_id, avatar_url) VALUES ($1, $2)
+ON CONFLICT (user_id) DO UPDATE SET avatar_url = EXCLUDED.avatar_url`,
+				userID, avatar)
+		}(id, updated.Avatar)
+	}
 
 	jsonResponse(w, http.StatusOK, map[string]interface{}{"ok": true})
 }
