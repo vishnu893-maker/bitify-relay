@@ -58,6 +58,9 @@ type AdminPromoCard struct {
 	// The panel Live/Hidden switch. A card saved without the field (older
 	// panel builds) reads as live, so existing boards never go dark.
 	Active *bool `json:"active,omitempty"`
+	// Repeat: the card returns on every app open until hidden or removed,
+	// instead of the once-per-device campaign default.
+	Repeat bool `json:"repeat,omitempty"`
 }
 
 var adminControlDB *sql.DB
