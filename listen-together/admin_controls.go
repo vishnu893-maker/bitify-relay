@@ -24,6 +24,9 @@ type AdminControlState struct {
 	AnnouncementTitle   string          `json:"announcementTitle"`
 	AnnouncementBody    string          `json:"announcementBody"`
 	ServerPreference    string          `json:"serverPreference"`
+	// The minimum version clients must run; older builds block themselves
+	// behind a force-update screen until they upgrade. Empty = no floor.
+	MinVersion          string          `json:"minVersion,omitempty"`
 	// The admin panel's home promo cards, edited without an app release.
 	// Kept in the same JSONB payload as everything else so the panel's
 	// save-the-whole-state PUT round-trips them untouched.
@@ -197,6 +200,9 @@ func handleAppConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	if state.ResetEpoch > 0 {
 		resp["resetEpoch"] = state.ResetEpoch
+	}
+	if state.MinVersion != "" {
+		resp["minVersion"] = state.MinVersion
 	}
 	jsonResponse(w, http.StatusOK, resp)
 }
