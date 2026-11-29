@@ -125,6 +125,9 @@ func main() {
 	// identity-keyed "me" row the app's board matches by.
 	mux.HandleFunc("GET /api/admin/users", handleAdminUsers)
 	mux.HandleFunc("POST /api/admin/users/{id}/{action}", handleAdminUserAction)
+	// Per-row minutes correction (the board is a high-water; this is the one-row
+	// version of the reset). More specific than {action}, so it wins the mux.
+	mux.HandleFunc("POST /api/admin/users/{id}/minutes", handleAdminUserMinutes)
 	mux.HandleFunc("POST /api/admin/leaderboard/reset", handleAdminLeaderboardReset)
 	mux.HandleFunc("GET /api/admin/promo-cards", handleAdminPromoCards)
 	mux.HandleFunc("PUT /api/admin/promo-cards", handleAdminPromoCards)
