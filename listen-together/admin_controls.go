@@ -55,6 +55,9 @@ type AdminPromoCard struct {
 	Style string `json:"style,omitempty"`
 	// The small print at the foot of an overlay card. Banner ignores it.
 	FinePrint string `json:"finePrint,omitempty"`
+	// The panel Live/Hidden switch. A card saved without the field (older
+	// panel builds) reads as live, so existing boards never go dark.
+	Active *bool `json:"active,omitempty"`
 }
 
 var adminControlDB *sql.DB
