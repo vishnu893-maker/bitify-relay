@@ -70,5 +70,8 @@ ON CONFLICT (id) DO UPDATE SET ms = EXCLUDED.ms`, vault, name, ms); err != nil {
 		jsonError(w, http.StatusInternalServerError, "server_error", "Could not write the board row.")
 		return
 	}
-	jsonResponse(w, http.StatusOK, map[string]any{"ok": true, "id": id, "vaultId": vault, "ms": ms, "minutes": minutes})
+	// The in-memory board is authoritative between flushes: update it too,
+	// or the public leaderboard would keep the old total until a restart.
+	updated := leaderboardStore.SetMinutesByID(vault, ms)
+	jsonResponse(w, http.StatusOK, map[string]any{"ok": true, "id": id, "vaultId": vault, "ms": ms, "minutes": minutes, "rows": updated})
 }

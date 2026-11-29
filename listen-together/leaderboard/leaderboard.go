@@ -168,6 +168,25 @@ func (s *Store) RemoveAll(ids []string) int {
 	return removed
 }
 
+// SetMinutesByID sets one row's total by its board id — the per-row version
+// of SetMinutesMatching, for a row the admin corrects from the panel. The
+// next flush writes it through to the durable store, and the board only ever
+// raises a total afterwards, so a later ping from the same account keeps the
+// row honest from its own side.
+func (s *Store) SetMinutesByID(id string, ms int64) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	changed := 0
+	if r := s.byID[id]; r != nil && r.Ms != ms {
+		r.Ms = ms
+		changed++
+	}
+	if changed > 0 {
+		s.dirty = true
+	}
+	return changed
+}
+
 // SetMinutesMatching lowers every row whose name matches to ms, and reports
 // how many rows it changed. A one-time repair uses it for a row whose score
 // was forged; the board only ever raises a total afterwards, so a real ping
