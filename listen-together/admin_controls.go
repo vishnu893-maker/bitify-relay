@@ -49,6 +49,12 @@ type AdminPromoCard struct {
 	URL      string `json:"url,omitempty"`
 	ImageURL string `json:"imageUrl,omitempty"`
 	Accent   string `json:"accent,omitempty"`
+	// How the card presents: "banner" (the default Home row) or "overlay"
+	// (the full-screen campaign card — shown once, dismissed for good).
+	// Anything unrecognised reads as banner on the client.
+	Style string `json:"style,omitempty"`
+	// The small print at the foot of an overlay card. Banner ignores it.
+	FinePrint string `json:"finePrint,omitempty"`
 }
 
 var adminControlDB *sql.DB
